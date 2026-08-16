@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#100816" />
+  <meta name="description" content="一封只为你准备的七夕邀约" />
+  <title>给你的一封七夕邀请</title>
+  <style>
+    :root {
+      --night: #100816;
+      --night-2: #28122e;
+      --wine: #71283d;
+      --rose: #c96f82;
+      --rose-soft: #edb8bd;
+      --gold: #d8b77a;
+      --cream: #fff8ee;
+      --ink: #3c2230;
+      --muted: #8c7280;
+      --paper: #fffaf2;
+      --shadow: 0 28px 80px rgba(3, 0, 10, .48);
+      --ease: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100svh;
+      color: var(--cream);
+      font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+      background:
+        radial-gradient(circle at 16% 18%, rgba(139, 61, 91, .32), transparent 32%),
+        radial-gradient(circle at 82% 76%, rgba(104, 57, 122, .24), transparent 35%),
+        linear-gradient(145deg, var(--night), var(--night-2) 58%, #120817);
+    }
+
+    button { font: inherit; }
+
+    .app {
+      position: relative;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+      padding: max(28px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+    }
+
+    .ambient,
+    .stars,
+    .petals,
+    .celebration {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient { z-index: -3; }
+
+    .ambient::before,
+    .ambient::after {
+      content: "";
+      position: absolute;
+      width: 42vmax;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      filter: blur(65px);
+      opacity: .18;
+      animation: breathe 9s ease-in-out infinite alternate;
+    }
+
+    .ambient::before { left: -16vmax; top: -12vmax; background: #d45f84; }
+    .ambient::after { right: -18vmax; bottom: -14vmax; background: #8055aa; animation-delay: -4s; }
+
+    .stars { z-index: -2; }
+
+    .star {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      left: var(--x);
+      top: var(--y);
+      border-radius: 50%;
+      background: #fff7d8;
+      box-shadow: 0 0 9px rgba(255, 240, 188, .8);
+      opacity: var(--opacity);
+      animation: twinkle var(--duration) ease-in-out infinite alternate;
+      animation-delay: var(--delay);
+    }
+
+    .topline {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      left: 22px;
+      right: 22px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: rgba(255, 248, 238, .62);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .topline__mark { display: inline-flex; align-items: center; gap: 9px; }
+    .topline__mark::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+    }
+
+    .scene {
+      width: min(920px, 100%);
+      min-height: min(700px, calc(100svh - 56px));
+      display: none;
+      place-items: center;
+      position: relative;
+    }
+
+    .scene.is-active { display: grid; animation: sceneIn .75s var(--ease) both; }
+    .scene.is-leaving { display: grid; animation: sceneOut .42s ease both; }
+
+    /* Scene 1 — envelope */
+    .opening {
+      width: min(640px, 100%);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--gold);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .34em;
+      text-transform: uppercase;
+    }
+
+    .opening h1 {
+      margin: 0;
+      font-size: clamp(34px, 7vw, 70px);
+      font-weight: 400;
+      letter-spacing: .06em;
+      line-height: 1.16;
+      text-shadow: 0 8px 32px rgba(0, 0, 0, .35);
+    }
+
+    .opening__sub {
+      margin: 18px auto 34px;
+      color: rgba(255, 248, 238, .68);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      letter-spacing: .12em;
+    }
+
+    .envelope-button {
+      position: relative;
+      width: min(390px, 86vw);
+      aspect-ratio: 1.64;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+      perspective: 1200px;
+      filter: drop-shadow(0 30px 38px rgba(0, 0, 0, .42));
+    }
+
+    .envelope-button:focus-visible { outline: 2px solid var(--gold); outline-offset: 12px; border-radius: 4px; }
+
+    .envelope {
+      position: absolute;
+      inset: 0;
+      border-radius: 5px 5px 12px 12px;
+      background:
+        linear-gradient(135deg, transparent 49.4%, rgba(100, 53, 54, .12) 50%, transparent 50.6%),
+        linear-gradient(225deg, transparent 49.4%, rgba(100, 53, 54, .12) 50%, transparent 50.6%),
+        linear-gradient(150deg, #f0c9bd, #e5aeac);
+      border: 1px solid rgba(255, 239, 220, .36);
+      overflow: visible;
+      transition: transform .45s var(--ease);
+    }
+
+    .envelope::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: inherit;
+      opacity: .35;
+      background-image: repeating-linear-gradient(102deg, transparent 0 8px, rgba(110, 59, 61, .08) 9px 10px);
+      pointer-events: none;
+    }
+
+    .envelope__flap {
+      position: absolute;
+      z-index: 4;
+      top: -1px;
+      left: -1px;
+      right: -1px;
+      height: 58%;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: 50% 0;
+      background: linear-gradient(155deg, #f6d5c8, #dfa3a5);
+      transition: transform .72s var(--ease), z-index 0s .28s;
+      backface-visibility: hidden;
+    }
+
+    .envelope__letter {
+      position: absolute;
+      z-index: 2;
+      left: 9%;
+      right: 9%;
+      top: 10%;
+      height: 82%;
+      display: grid;
+      place-items: center;
+      border-radius: 4px;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid rgba(177, 134, 98, .25);
+      transition: transform .8s .16s var(--ease);
+    }
+
+    .envelope__letter span { font-size: 17px; letter-spacing: .24em; }
+
+    .seal {
+      position: absolute;
+      z-index: 6;
+      left: 50%;
+      top: 47%;
+      width: 66px;
+      height: 66px;
+      display: grid;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 36% 30%, #b75a67, transparent 20%),
+        linear-gradient(145deg, #8f3048, #5d172c);
+      border: 2px solid rgba(255, 218, 172, .16);
+      color: #f5d5b0;
+      box-shadow: 0 8px 16px rgba(81, 23, 39, .38), inset 0 0 0 4px rgba(255, 226, 183, .08);
+      font-size: 25px;
+      transition: transform .45s var(--ease), opacity .35s ease;
+    }
+
+    .envelope-button:hover .envelope { transform: translateY(-5px) rotateX(1deg); }
+    .envelope-button:hover .seal { transform: translate(-50%, -50%) scale(1.06) rotate(-4deg); }
+
+    .envelope-button.is-opening .envelope__flap { transform: rotateX(180deg); z-index: 1; }
+    .envelope-button.is-opening .envelope__letter { transform: translateY(-58%); }
+    .envelope-button.is-opening .seal { opacity: 0; transform: translate(-50%, -50%) scale(.65); }
+
+    .open-hint {
+      margin: 27px 0 0;
+      color: rgba(255, 248, 238, .58);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      letter-spacing: .2em;
+      animation: hintPulse 2.2s ease-in-out infinite;
+    }
+
+    /* Scene 2 — invitation */
+    .invite-shell {
+      position: relative;
+      width: min(780px, 100%);
+      padding: 7px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(216,183,122,.8), rgba(255,255,255,.12) 38%, rgba(216,183,122,.38));
+      box-shadow: var(--shadow);
+    }
+
+    .invite-card {
+      position: relative;
+      min-height: 590px;
+      padding: clamp(34px, 7vw, 70px);
+      overflow: hidden;
+      border-radius: 22px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 50% 5%, rgba(201, 111, 130, .15), transparent 34%),
+        repeating-linear-gradient(88deg, rgba(112, 74, 64, .018) 0 1px, transparent 1px 5px),
+        var(--paper);
+    }
+
+    .invite-card::before,
+    .invite-card::after {
+      content: "";
+      position: absolute;
+      width: 170px;
+      aspect-ratio: 1;
+      border: 1px solid rgba(163, 116, 76, .24);
+      border-radius: 50%;
+    }
+
+    .invite-card::before { left: -96px; top: -93px; box-shadow: 0 0 0 12px rgba(163,116,76,.035), 0 0 0 34px rgba(163,116,76,.025); }
+    .invite-card::after { right: -105px; bottom: -100px; box-shadow: 0 0 0 16px rgba(163,116,76,.035), 0 0 0 40px rgba(163,116,76,.025); }
+
+    .monogram {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 26px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(157, 111, 69, .55);
+      border-radius: 50%;
+      color: var(--wine);
+      font-size: 21px;
+      transform: rotate(45deg);
+    }
+
+    .monogram span { transform: rotate(-45deg); }
+
+    .invite-card__kicker {
+      margin: 0;
+      color: #9f7c63;
+      text-align: center;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .38em;
+      text-transform: uppercase;
+    }
+
+    .invite-card h2 {
+      margin: 22px auto 12px;
+      max-width: 600px;
+      text-align: center;
+      font-size: clamp(30px, 6vw, 54px);
+      font-weight: 400;
+      line-height: 1.28;
+      letter-spacing: .06em;
+    }
+
+    .to-name { color: var(--wine); }
+
+    .invitation-copy {
+      max-width: 540px;
+      min-height: 54px;
+      margin: 0 auto 30px;
+      color: var(--muted);
+      text-align: center;
+      font-size: clamp(15px, 2.4vw, 18px);
+      line-height: 1.9;
+      white-space: pre-line;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 28px auto 30px;
+      border-top: 1px solid rgba(143, 103, 73, .22);
+      border-bottom: 1px solid rgba(143, 103, 73, .22);
+    }
+
+    .detail {
+      min-width: 0;
+      padding: 18px 12px;
+      text-align: center;
+    }
+
+    .detail + .detail { border-left: 1px solid rgba(143, 103, 73, .18); }
+
+    .detail__label {
+      display: block;
+      margin-bottom: 7px;
+      color: #ac8c72;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 9px;
+      letter-spacing: .24em;
+    }
+
+    .detail__value {
+      display: block;
+      overflow: hidden;
+      color: #533744;
+      font-size: 14px;
+      line-height: 1.4;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .question {
+      margin: 26px 0 18px;
+      color: #4d2c3a;
+      text-align: center;
+      font-size: clamp(20px, 4vw, 29px);
+      letter-spacing: .05em;
+    }
+
+    .answer-note {
+      min-height: 22px;
+      margin: 0 0 13px;
+      color: #a26173;
+      text-align: center;
+      font-size: 13px;
+      transition: opacity .2s ease;
+    }
+
+    .actions {
+      position: relative;
+      min-height: 74px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      min-width: 148px;
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform .35s var(--ease), box-shadow .35s ease, background .3s ease;
+    }
+
+    .btn--yes {
+      position: relative;
+      z-index: 4;
+      border: 1px solid #6b263d;
+      color: #fff9f1;
+      background: linear-gradient(135deg, #7e2a44, #a84862);
+      box-shadow: 0 12px 28px rgba(123, 39, 66, .24);
+    }
+
+    .btn--yes:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(123, 39, 66, .32); }
+
+    .btn--later {
+      border: 1px solid rgba(91, 61, 72, .28);
+      color: #705765;
+      background: rgba(255, 255, 255, .68);
+    }
+
+    .btn--later.is-moving {
+      position: absolute;
+      z-index: 5;
+      left: var(--left);
+      top: var(--top);
+      transform: translate(-50%, 0) scale(.97);
+    }
+
+    /* Scene 3 — ticket */
+    .success-wrap { width: min(760px, 100%); text-align: center; }
+
+    .success-heading {
+      margin-bottom: 30px;
+      animation: liftIn .75s .1s var(--ease) both;
+    }
+
+    .success-heading__small {
+      margin: 0 0 10px;
+      color: var(--gold);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 10px;
+      letter-spacing: .36em;
+      text-transform: uppercase;
+    }
+
+    .success-heading h2 {
+      margin: 0;
+      font-size: clamp(36px, 7vw, 64px);
+      font-weight: 400;
+      letter-spacing: .08em;
+    }
+
+    .ticket {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 170px;
+      min-height: 330px;
+      overflow: hidden;
+      border-radius: 24px;
+      color: var(--ink);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      animation: ticketIn .9s .12s var(--ease) both;
+    }
+
+    .ticket::before,
+    .ticket::after {
+      content: "";
+      position: absolute;
+      z-index: 4;
+      right: 150px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #1b0d20;
+      transform: translateX(50%);
+    }
+
+    .ticket::before { top: -20px; }
+    .ticket::after { bottom: -20px; }
+
+    .ticket__main {
+      padding: clamp(32px, 7vw, 58px);
+      text-align: left;
+      background:
+        radial-gradient(circle at 0 100%, rgba(201,111,130,.13), transparent 30%),
+        repeating-linear-gradient(90deg, rgba(100,70,60,.02) 0 1px, transparent 1px 6px);
+    }
+
+    .ticket__brand {
+      color: #a5846d;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .34em;
+    }
+
+    .ticket__names {
+      margin: 22px 0 28px;
+      color: #65273d;
+      font-size: clamp(30px, 6vw, 50px);
+      letter-spacing: .08em;
+    }
+
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .ticket-data span { display: block; }
+    .ticket-data__label {
+      margin-bottom: 5px;
+      color: #ad8d77;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 9px;
+      letter-spacing: .24em;
+    }
+    .ticket-data__value { color: #533744; font-size: 15px; line-height: 1.45; }
+
+    .ticket__stub {
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 28px 20px;
+      border-left: 1px dashed rgba(94, 58, 69, .28);
+      background: linear-gradient(155deg, #f3d5d3, #e6b6ba);
+    }
+
+    .stamp {
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+      border: 3px double rgba(112, 37, 58, .72);
+      border-radius: 50%;
+      color: #7c2942;
+      transform: rotate(-11deg);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .ticket__number {
+      position: absolute;
+      right: 14px;
+      bottom: 18px;
+      color: rgba(83,55,68,.48);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px;
+      letter-spacing: .14em;
+      writing-mode: vertical-rl;
+    }
+
+    .closing-copy {
+      margin: 28px auto 0;
+      color: rgba(255, 248, 238, .73);
+      font-size: clamp(15px, 2.6vw, 18px);
+      line-height: 1.9;
+      white-space: pre-line;
+      animation: liftIn .75s .42s var(--ease) both;
+    }
+
+    .restart {
+      margin-top: 18px;
+      border: 0;
+      color: rgba(255, 248, 238, .55);
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      letter-spacing: .15em;
+    }
+
+    .restart:hover { color: var(--gold); }
+
+    .celebration { z-index: 30; }
+
+    .heart-particle {
+      position: absolute;
+      left: var(--x);
+      bottom: -30px;
+      color: var(--color);
+      font-size: var(--size);
+      opacity: 0;
+      filter: drop-shadow(0 0 7px rgba(255, 214, 193, .38));
+      animation: floatHeart var(--duration) var(--delay) var(--ease) forwards;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 50;
+      left: 50%;
+      bottom: max(28px, env(safe-area-inset-bottom));
+      padding: 10px 16px;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 999px;
+      color: rgba(255,255,255,.86);
+      background: rgba(21, 9, 26, .82);
+      backdrop-filter: blur(12px);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      opacity: 0;
+      transform: translate(-50%, 12px);
+      transition: .3s ease;
+      pointer-events: none;
+    }
+
+    .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes breathe { to { transform: translate3d(8vw, 5vh, 0) scale(1.14); opacity: .28; } }
+    @keyframes twinkle { to { opacity: .16; transform: scale(.55); } }
+    @keyframes hintPulse { 50% { opacity: .35; transform: translateY(3px); } }
+    @keyframes sceneIn { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+    @keyframes sceneOut { to { opacity: 0; transform: translateY(-12px) scale(.985); filter: blur(3px); } }
+    @keyframes liftIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    @keyframes ticketIn { from { opacity: 0; transform: perspective(900px) rotateX(10deg) translateY(34px) scale(.96); } to { opacity: 1; transform: none; } }
+    @keyframes floatHeart {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0) scale(.6); }
+      14% { opacity: .82; }
+      100% { opacity: 0; transform: translate3d(var(--drift), -108vh, 0) rotate(var(--rotate)) scale(1.08); }
+    }
+
+    @media (max-width: 680px) {
+      .topline { left: 16px; right: 16px; }
+      .topline__date { display: none; }
+      .scene { min-height: calc(100svh - 48px); }
+      .opening__sub { margin-bottom: 30px; }
+      .invite-shell { border-radius: 23px; }
+      .invite-card { min-height: 610px; padding: 34px 22px 28px; border-radius: 18px; }
+      .details { grid-template-columns: 1fr; margin: 22px 10px; }
+      .detail { padding: 10px 8px; }
+      .detail + .detail { border-left: 0; border-top: 1px solid rgba(143, 103, 73, .14); }
+      .detail__value { white-space: normal; }
+      .question { margin-top: 22px; }
+      .actions { min-height: 126px; flex-direction: column; align-items: center; }
+      .btn { width: min(260px, 100%); }
+      .btn--later.is-moving { width: auto; min-width: 136px; }
+      .ticket { grid-template-columns: 1fr; }
+      .ticket::before, .ticket::after { display: none; }
+      .ticket__main { padding: 34px 26px; }
+      .ticket__stub { min-height: 136px; border-left: 0; border-top: 1px dashed rgba(94, 58, 69, .28); }
+      .stamp { width: 94px; height: 94px; }
+      .ticket__number { writing-mode: initial; right: 16px; bottom: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="ambient" aria-hidden="true"></div>
+    <div class="stars" id="stars" aria-hidden="true"></div>
+    <div class="petals" aria-hidden="true"></div>
+    <div class="celebration" id="celebration" aria-hidden="true"></div>
+
+    <div class="topline" aria-hidden="true">
+      <span class="topline__mark">One private invitation</span>
+      <span class="topline__date" id="topDate">Qixi · 2026</span>
+    </div>
+
+    <section class="scene is-active" id="sceneOpening" aria-labelledby="openingTitle">
+      <div class="opening">
+        <p class="eyebrow">A letter meant only for you</p>
+        <h1 id="openingTitle">有一封信，<br>只想让你打开</h1>
+        <p class="opening__sub">写给 <span data-to>小雨</span> · 来自 <span data-from>小胡</span></p>
+
+        <button class="envelope-button" id="openEnvelope" aria-label="打开七夕邀请信">
+          <span class="envelope">
+            <span class="envelope__letter"><span>七夕见</span></span>
+            <span class="envelope__flap"></span>
+            <span class="seal" aria-hidden="true">七</span>
+          </span>
+        </button>
+        <p class="open-hint">点击信封 · OPEN THE LETTER</p>
+      </div>
+    </section>
+
+    <section class="scene" id="sceneInvite" aria-labelledby="inviteTitle">
+      <div class="invite-shell">
+        <article class="invite-card">
+          <div class="monogram" aria-hidden="true"><span>七</span></div>
+          <p class="invite-card__kicker">A private date invitation</p>
+          <h2 id="inviteTitle"><span class="to-name" data-to>小雨</span>，想邀请你<br>共度今年的七夕</h2>
+          <p class="invitation-copy" id="invitationCopy"></p>
+
+          <div class="details" aria-label="约会信息">
+            <div class="detail">
+              <span class="detail__label">DATE &amp; TIME</span>
+              <span class="detail__value" id="dateTime"></span>
+            </div>
+            <div class="detail">
+              <span class="detail__label">DINNER</span>
+              <span class="detail__value" id="restaurant"></span>
+            </div>
+            <div class="detail">
+              <span class="detail__label">MEET AT</span>
+              <span class="detail__value" id="meetingPlace"></span>
+            </div>
+          </div>
+
+          <p class="question">所以，你愿意和我一起去吗？</p>
+          <p class="answer-note" id="answerNote" aria-live="polite"></p>
+          <div class="actions" id="answerZone">
+            <button class="btn btn--yes" id="acceptBtn">好呀，去约会</button>
+            <button class="btn btn--later" id="laterBtn">那天可能没空</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="scene" id="sceneSuccess" aria-labelledby="successTitle">
+      <div class="success-wrap">
+        <header class="success-heading">
+          <p class="success-heading__small">Invitation accepted</p>
+          <h2 id="successTitle">那就说好了</h2>
+        </header>
+
+        <article class="ticket" aria-label="七夕约会凭证">
+          <div class="ticket__main">
+            <span class="ticket__brand">QIXI · DATE PASS</span>
+            <div class="ticket__names"><span data-from>小胡</span> <span aria-hidden="true">×</span> <span data-to>小雨</span></div>
+            <div class="ticket-grid">
+              <div class="ticket-data">
+                <span class="ticket-data__label">DATE &amp; TIME</span>
+                <span class="ticket-data__value" id="ticketDate"></span>
+              </div>
+              <div class="ticket-data">
+                <span class="ticket-data__label">DESTINATION</span>
+                <span class="ticket-data__value" id="ticketPlace"></span>
+              </div>
+              <div class="ticket-data">
+                <span class="ticket-data__label">DINNER</span>
+                <span class="ticket-data__value" id="ticketRestaurant"></span>
+              </div>
+              <div class="ticket-data">
+                <span class="ticket-data__label">SEAT</span>
+                <span class="ticket-data__value">我的身边</span>
+              </div>
+            </div>
+          </div>
+          <aside class="ticket__stub">
+            <div class="stamp">Confirmed<br>已确认</div>
+            <span class="ticket__number" id="ticketNumber">NO. 0819-520</span>
+          </aside>
+        </article>
+
+        <p class="closing-copy" id="closingCopy"></p>
+        <button class="restart" id="restartBtn">再看一遍 · REPLAY</button>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+
+  <script>
+    /* ==========================================================
+       只需要修改这里：姓名、日期、吃饭地点、见面地点和文案
+       豆包修改时，也只让它修改这个 CONFIG，其他代码不用动。
+       ========================================================== */
+    const CONFIG = {
+      fromName: "小胡",
+      toName: "小雨",
+      yearLabel: "2026",
+      dateTime: "8月19日 · 18:30",
+      restaurant: "晚风餐厅",
+      meetingPlace: "江边钟楼下",
+      ticketNumber: "NO. 0819-520",
+      invitationText: "我认真想了很久，\n觉得今年的七夕，应该留给最特别的人。",
+      closingText: "不是因为七夕才想见你。\n是因为想见你，所以开始期待七夕。",
+      laterTexts: [
+        "要不要再想想？",
+        "真的没空吗？",
+        "吃饭的地方你来选",
+        "我可以等你",
+        "最后考虑一次"
+      ]
+    };
+
+    const $ = (selector, scope = document) => scope.querySelector(selector);
+    const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+
+    const scenes = {
+      opening: $("#sceneOpening"),
+      invite: $("#sceneInvite"),
+      success: $("#sceneSuccess")
+    };
+
+    let laterCount = 0;
+    let movingLocked = false;
+    let toastTimer;
+
+    function applyConfig() {
+      document.title = `给${CONFIG.toName}的一封七夕邀请`;
+      $$('[data-from]').forEach(el => el.textContent = CONFIG.fromName);
+      $$('[data-to]').forEach(el => el.textContent = CONFIG.toName);
+      $("#topDate").textContent = `Qixi · ${CONFIG.yearLabel}`;
+      $("#invitationCopy").textContent = CONFIG.invitationText;
+      $("#dateTime").textContent = CONFIG.dateTime;
+      $("#restaurant").textContent = CONFIG.restaurant;
+      $("#meetingPlace").textContent = CONFIG.meetingPlace;
+      $("#ticketDate").textContent = CONFIG.dateTime;
+      $("#ticketRestaurant").textContent = CONFIG.restaurant;
+      $("#ticketPlace").textContent = CONFIG.meetingPlace;
+      $("#ticketNumber").textContent = CONFIG.ticketNumber;
+      $("#closingCopy").textContent = CONFIG.closingText;
+    }
+
+    function createStars() {
+      const layer = $("#stars");
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < 64; i += 1) {
+        const star = document.createElement("span");
+        star.className = "star";
+        star.style.setProperty("--x", `${Math.random() * 100}%`);
+        star.style.setProperty("--y", `${Math.random() * 100}%`);
+        star.style.setProperty("--size", `${1 + Math.random() * 2}px`);
+        star.style.setProperty("--opacity", `${.25 + Math.random() * .65}`);
+        star.style.setProperty("--duration", `${1.6 + Math.random() * 3.6}s`);
+        star.style.setProperty("--delay", `${-Math.random() * 5}s`);
+        fragment.appendChild(star);
+      }
+      layer.appendChild(fragment);
+    }
+
+    function switchScene(from, to) {
+      from.classList.add("is-leaving");
+      window.setTimeout(() => {
+        from.classList.remove("is-active", "is-leaving");
+        to.classList.add("is-active");
+      }, 400);
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 1700);
+    }
+
+    function moveLaterButton() {
+      if (movingLocked) return;
+      movingLocked = true;
+
+      const button = $("#laterBtn");
+      const zone = $("#answerZone");
+      const mobile = window.matchMedia("(max-width: 680px)").matches;
+      const positions = mobile
+        ? [
+            [50, 66], [27, 72], [72, 66], [34, 78], [68, 75]
+          ]
+        : [
+            [76, 4], [23, 20], [80, 30], [28, 38], [73, 18]
+          ];
+
+      const index = laterCount % positions.length;
+      button.classList.add("is-moving");
+      button.style.setProperty("--left", `${positions[index][0]}%`);
+      button.style.setProperty("--top", `${positions[index][1]}px`);
+      button.textContent = CONFIG.laterTexts[index] || "再想想？";
+      $("#answerNote").textContent = [
+        "检测到一点点犹豫。",
+        "没关系，我把期待再往你那边挪一点。",
+        "这一顿真的可以让你选。",
+        "我会认真等你的答案。",
+        "好啦，这次不闹了。"
+      ][index];
+
+      laterCount += 1;
+      window.setTimeout(() => { movingLocked = false; }, 360);
+      if (laterCount === positions.length) showToast("它只是有一点舍不得被点到");
+    }
+
+    function celebrate() {
+      const layer = $("#celebration");
+      layer.innerHTML = "";
+      const colors = ["#f5c3c5", "#d8b77a", "#fff3da", "#c96f82"];
+      for (let i = 0; i < 30; i += 1) {
+        const heart = document.createElement("span");
+        heart.className = "heart-particle";
+        heart.textContent = i % 4 === 0 ? "✦" : "♥";
+        heart.style.setProperty("--x", `${4 + Math.random() * 92}%`);
+        heart.style.setProperty("--size", `${9 + Math.random() * 18}px`);
+        heart.style.setProperty("--color", colors[i % colors.length]);
+        heart.style.setProperty("--duration", `${4.2 + Math.random() * 3}s`);
+        heart.style.setProperty("--delay", `${Math.random() * 1.8}s`);
+        heart.style.setProperty("--drift", `${-70 + Math.random() * 140}px`);
+        heart.style.setProperty("--rotate", `${-90 + Math.random() * 180}deg`);
+        layer.appendChild(heart);
+      }
+      window.setTimeout(() => { layer.innerHTML = ""; }, 8000);
+    }
+
+    $("#openEnvelope").addEventListener("click", () => {
+      const button = $("#openEnvelope");
+      if (button.classList.contains("is-opening")) return;
+      button.classList.add("is-opening");
+      window.setTimeout(() => switchScene(scenes.opening, scenes.invite), 920);
+    });
+
+    $("#laterBtn").addEventListener("pointerenter", event => {
+      if (event.pointerType !== "touch") moveLaterButton();
+    });
+    $("#laterBtn").addEventListener("click", event => {
+      event.preventDefault();
+      moveLaterButton();
+    });
+
+    $("#acceptBtn").addEventListener("click", () => {
+      switchScene(scenes.invite, scenes.success);
+      window.setTimeout(celebrate, 280);
+    });
+
+    $("#restartBtn").addEventListener("click", () => {
+      laterCount = 0;
+      const laterButton = $("#laterBtn");
+      laterButton.classList.remove("is-moving");
+      laterButton.removeAttribute("style");
+      laterButton.textContent = "那天可能没空";
+      $("#answerNote").textContent = "";
+      $("#openEnvelope").classList.remove("is-opening");
+      switchScene(scenes.success, scenes.opening);
+    });
+
+    applyConfig();
+    createStars();
+  </script>
+</body>
+</html>
